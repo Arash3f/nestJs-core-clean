@@ -37,7 +37,6 @@ RUN --mount=type=cache,id=nest-core-clean-pnpm-store,target=/pnpm/store \
 # ---- build: Prisma client + dist, then drop dev dependencies ----
 FROM deps AS build
 
-COPY prisma ./prisma
 COPY prisma.config.ts nest-cli.json tsconfig.json tsconfig.build.json ./
 COPY src ./src
 
