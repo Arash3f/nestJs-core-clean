@@ -73,9 +73,9 @@ export class GraphqlTestApiCaller {
     return this.gql()("mutation")
   }
 
-  setApiConfig(apiConfigService: EnvConfigService) {
+  setApiConfig(apiConfigService: EnvConfigService, baseUrl: string) {
     this.apiConfigService = apiConfigService
-    this.url = `http://127.0.0.1:${apiConfigService.serverPort}/graphql`
+    this.url = `${baseUrl}/graphql`
   }
 
   setPrismaClient(prisma: PrismaClient) {

@@ -19,7 +19,7 @@ import type { GraphQLFormattedError } from "graphql"
       imports: [EnvConfigModule],
       inject: [EnvConfigService],
       useFactory: (env: EnvConfigService) => ({
-        autoSchemaFile: "schema.gql",
+        autoSchemaFile: env.nodeEnv === NodeEnv.Production ? true : "schema.gql",
         sortSchema: true,
         introspection: env.nodeEnv !== NodeEnv.Production,
         context: ({ req, res }: { req: Request; res: Response }) => ({

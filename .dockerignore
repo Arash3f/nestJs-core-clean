@@ -7,3 +7,7 @@ dist
 .gitignore
 .husky
 scripts
+.env
+.env.*
+docker/**/.*.env
+docker/**/.env.docker.*

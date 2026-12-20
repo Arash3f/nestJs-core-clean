@@ -5,9 +5,7 @@ import * as argon2 from "argon2"
 
 @Injectable()
 export class Argon2PasswordHasherAdapter implements PasswordHasherPort {
-  constructor(private readonly env: EnvConfigService) {
-    this.env = env
-  }
+  constructor(private readonly env: EnvConfigService) {}
 
   async hash(plain: string): Promise<string> {
     return argon2.hash(plain, {

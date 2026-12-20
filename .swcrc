@@ -19,10 +19,21 @@
     "keepClassNames": true,
     "baseUrl": "./",
     "paths": {
-      "@domain/*": ["src/domain/*"],
-      "@infrastructure/*": ["src/infrastructure/*"],
-      "@application/*": ["src/application/*"],
-      "@presentation/*": ["src/presentation/*"]
+      "@domain/*": [
+        "src/domain/*"
+      ],
+      "@infrastructure/*": [
+        "src/infrastructure/*"
+      ],
+      "@application/*": [
+        "src/application/*"
+      ],
+      "@presentation/*": [
+        "src/presentation/*"
+      ],
+      "@src/*": [
+        "src/*"
+      ]
     }
   },
   "minify": false

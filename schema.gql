@@ -2,8 +2,29 @@
 # THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
 # ------------------------------------------------------
 
-type SuccessDto {
-  success: Boolean!
+input ChangeMyPasswordRequestDto {
+  currentPassword: String!
+  newPassword: String!
+}
+
+input ChangePasswordRequestDto {
+  newPassword: String!
+}
+
+input CreateUserRequestDto {
+  name: String!
+  password: String!
+  role: Role!
+  username: String!
+}
+
+input IdDto {
+  id: String!
+}
+
+input LoginRequestDto {
+  password: String!
+  username: String!
 }
 
 type LoginResponseDto {
@@ -11,17 +32,27 @@ type LoginResponseDto {
   refreshToken: String!
 }
 
-type UserModel {
-  id: ID!
-  name: String!
-  username: String!
-  active: Boolean!
-  role: Role!
+type Mutation {
+  changeMyPassword(data: ChangeMyPasswordRequestDto!): SuccessDto!
+  changePassword(data: ChangePasswordRequestDto!, where: IdDto!): SuccessDto!
+  createUser(data: CreateUserRequestDto!): UserModel!
+  deleteUser(where: IdDto!): SuccessDto!
+  logIn(data: LoginRequestDto!): LoginResponseDto!
+  logout: SuccessDto!
+  refreshToken(data: RefreshTokenRequestDto!): LoginResponseDto!
+  register(data: RegisterRequestDto!): LoginResponseDto!
+  updateMe(data: UpdateMeRequestDto!): UserModel!
+  updateUser(data: UpdateUserRequestDataDto!, where: IdDto!): UserModel!
 }
 
-enum Role {
-  Admin
-  Member
+input PaginationDto {
+  skip: Int = 0
+  take: Int = 10
+}
+
+type Query {
+  me: UserModel!
+  readUsers(pagination: PaginationDto, sortBy: SortByDto, where: ReadUserWhereRequestDto): ReadUserResponseDto!
 }
 
 type ReadUserResponseDto {
@@ -29,68 +60,36 @@ type ReadUserResponseDto {
   data: [UserModel!]!
 }
 
-type Query {
-  me: UserModel!
-  readUsers(where: ReadUserWhereRequestDto, pagination: PaginationDto, sortBy: SortByDto): ReadUserResponseDto!
-}
-
 input ReadUserWhereRequestDto {
+  active: Boolean
   id: ID
-  username: String
   name: String
   role: Role
-  active: Boolean
-}
-
-input PaginationDto {
-  take: Int = 10
-  skip: Int = 0
-}
-
-input SortByDto {
-  field: String
-  descending: Boolean = true
-}
-
-type Mutation {
-  logIn(data: LoginRequestDto!): LoginResponseDto!
-  register(data: RegisterRequestDto!): LoginResponseDto!
-  logout: SuccessDto!
-  changePassword(data: ChangePasswordRequestDto!, where: IdDto!): SuccessDto!
-  changeMyPassword(data: ChangeMyPasswordRequestDto!): SuccessDto!
-  refreshToken(data: RefreshTokenRequestDto!): LoginResponseDto!
-  updateMe(data: UpdateMeRequestDto!): UserModel!
-  createUser(data: CreateUserRequestDto!): UserModel!
-  updateUser(data: UpdateUserRequestDataDto!, where: IdDto!): UserModel!
-  deleteUser(where: IdDto!): SuccessDto!
-}
-
-input LoginRequestDto {
-  username: String!
-  password: String!
-}
-
-input RegisterRequestDto {
-  name: String!
-  username: String!
-  password: String!
-}
-
-input ChangePasswordRequestDto {
-  newPassword: String!
-}
-
-input IdDto {
-  id: String!
-}
-
-input ChangeMyPasswordRequestDto {
-  currentPassword: String!
-  newPassword: String!
+  username: String
 }
 
 input RefreshTokenRequestDto {
   refreshToken: String!
+}
+
+input RegisterRequestDto {
+  name: String!
+  password: String!
+  username: String!
+}
+
+enum Role {
+  Admin
+  Member
+}
+
+input SortByDto {
+  descending: Boolean = true
+  field: String
+}
+
+type SuccessDto {
+  success: Boolean!
 }
 
 input UpdateMeRequestDto {
@@ -98,16 +97,17 @@ input UpdateMeRequestDto {
   username: String
 }
 
-input CreateUserRequestDto {
-  name: String!
-  username: String!
-  password: String!
-  role: Role!
+input UpdateUserRequestDataDto {
+  active: Boolean
+  name: String
+  role: Role
+  username: String
 }
 
-input UpdateUserRequestDataDto {
-  username: String
-  active: Boolean
-  role: Role
-  name: String
+type UserModel {
+  active: Boolean!
+  id: ID!
+  name: String!
+  role: Role!
+  username: String!
 }

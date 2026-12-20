@@ -19,9 +19,9 @@ export class TestApiCaller {
     headers: { "User-Agent": "nest-clean-e2e" },
   })
 
-  setApiConfig(apiConfigService: EnvConfigService) {
+  setApiConfig(apiConfigService: EnvConfigService, baseUrl: string) {
     this.apiConfigService = apiConfigService
-    this.http.defaults.baseURL = `http://127.0.0.1:${apiConfigService.serverPort}`
+    this.http.defaults.baseURL = baseUrl
   }
 
   setPrismaClient(prisma: PrismaClient) {

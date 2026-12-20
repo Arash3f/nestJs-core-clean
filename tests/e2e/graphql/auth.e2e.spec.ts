@@ -3,7 +3,6 @@ import { UserErrors } from "@domain/user/errors/user.exceptions"
 import { EnvConfigService } from "@infrastructure/config/env-config.service"
 import { PrismaService } from "@infrastructure/orm/prisma/prisma.service"
 import { createE2eApp } from "@tests/e2e/helpers/e2e-app"
-import type { INestApplication } from "@nestjs/common"
 
 import {
   extractGraphqlError,
@@ -12,13 +11,9 @@ import {
   TOKENS_SELECTION,
 } from "./helpers/test-utils"
 
-const fail = (message: string): never => {
-  throw new Error(message)
-}
-
 describe("Auth (GraphQL e2e)", () => {
   const api = new GraphqlTestApiCaller()
-  let app: INestApplication
+  let reset: () => Promise<void>
   let prisma: PrismaService
   let apiConfig: EnvConfigService
 
@@ -32,13 +27,20 @@ describe("Auth (GraphQL e2e)", () => {
     expect(token.split(".")).toHaveLength(3)
   }
 
+  let close: (() => Promise<void>) | undefined
+
+  afterAll(async () => {
+    await close?.()
+  })
+
   beforeAll(async () => {
     const ctx = await createE2eApp()
-    app = ctx.app
+    close = ctx.close
+    reset = ctx.reset
     prisma = ctx.prisma
     apiConfig = ctx.apiConfig
 
-    api.setApiConfig(apiConfig)
+    api.setApiConfig(apiConfig, ctx.baseUrl)
     api.setPrismaClient(prisma)
 
     admin = {
@@ -53,15 +55,10 @@ describe("Auth (GraphQL e2e)", () => {
 
   beforeEach(async () => {
     api.setAnonymousMode()
-    await api.resetDatabase()
+    await reset()
     await api.createAdminUser()
     await api.createMemberUser()
     await api.setAdminMode()
-  })
-
-  afterAll(async () => {
-    await prisma.$disconnect()
-    await app.close()
   })
 
   describe("logIn", () => {
@@ -76,12 +73,9 @@ describe("Auth (GraphQL e2e)", () => {
       api.setAnonymousMode()
       try {
         await api.mutation({
-          logIn: [
-            { data: { username: admin.username, password: "wrong" } },
-            TOKENS_SELECTION,
-          ],
+          logIn: [{ data: { username: admin.username, password: "wrong" } }, TOKENS_SELECTION],
         })
-        fail("expected rejection")
+        throw new Error("expected rejection")
       } catch (err) {
         expect(extractGraphqlError(err)).toMatchObject(AuthErrors.IncorrectUsernameOrPassword)
       }
@@ -95,7 +89,7 @@ describe("Auth (GraphQL e2e)", () => {
       api.setAnonymousMode()
       try {
         await api.mutation({ logIn: [{ data: member }, TOKENS_SELECTION] })
-        fail("expected rejection")
+        throw new Error("expected rejection")
       } catch (err) {
         expect(extractGraphqlError(err)).toMatchObject(AuthErrors.InactiveUser)
       }
@@ -131,7 +125,7 @@ describe("Auth (GraphQL e2e)", () => {
             TOKENS_SELECTION,
           ],
         })
-        fail("expected rejection")
+        throw new Error("expected rejection")
       } catch (err) {
         expect(extractGraphqlError(err)).toMatchObject(UserErrors.UsernameIsDuplicated)
       }
@@ -228,7 +222,7 @@ describe("Auth (GraphQL e2e)", () => {
             SUCCESS_SELECTION,
           ],
         })
-        fail("expected rejection")
+        throw new Error("expected rejection")
       } catch (err) {
         expect(extractGraphqlError(err)).toMatchObject(AuthErrors.IncorrectCurrentPassword)
       }
@@ -242,7 +236,7 @@ describe("Auth (GraphQL e2e)", () => {
             SUCCESS_SELECTION,
           ],
         })
-        fail("expected rejection")
+        throw new Error("expected rejection")
       } catch (err) {
         expect(extractGraphqlError(err)).toMatchObject(UserErrors.UserNotFound)
       }

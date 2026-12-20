@@ -9,7 +9,9 @@
     "incremental": true,
     "skipLibCheck": true,
     "strict": true,
-    "types": ["node", "jest"],
+    "types": [
+      "node"
+    ],
     "noImplicitAny": true,
     "strictNullChecks": true,
     "strictFunctionTypes": true,
@@ -20,18 +22,32 @@
     "allowSyntheticDefaultImports": true,
     "baseUrl": "./",
     "paths": {
-      "@domain/*": ["src/domain/*"],
-      "@infrastructure/*": ["src/infrastructure/*"],
-      "@application/*": ["src/application/*"],
-      "@presentation/*": ["src/presentation/*"],
-      "@src/*": ["src/*"],
-      "@tests/*": ["tests/*"]
+      "@domain/*": [
+        "src/domain/*"
+      ],
+      "@infrastructure/*": [
+        "src/infrastructure/*"
+      ],
+      "@application/*": [
+        "src/application/*"
+      ],
+      "@presentation/*": [
+        "src/presentation/*"
+      ],
+      "@src/*": [
+        "src/*"
+      ],
+      "@tests/*": [
+        "tests/*"
+      ]
     },
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "noImplicitReturns": true,
     "noFallthroughCasesInSwitch": true,
-    "forceConsistentCasingInFileNames": true
+    "forceConsistentCasingInFileNames": true,
+    "ignoreDeprecations": "6.0",
+    "rootDir": "."
   },
   "typedocOptions": {
     "out": "doc",
@@ -48,5 +64,12 @@
     "webpack-hmr.config.js",
     "prisma.config.ts"
   ],
-  "exclude": ["dist", "node_modules", "doc", "coverage", "tests", "swagger"]
+  "exclude": [
+    "dist",
+    "node_modules",
+    "doc",
+    "coverage",
+    "tests",
+    "swagger"
+  ]
 }

@@ -1,3 +1,4 @@
+import { vi } from "vitest"
 import { UpdateMeUseCase } from "@application/user/use-cases/update-me/update-me.usecase"
 import { Role } from "@domain/common/value-objects/role.value-object"
 import { User } from "@domain/user/entities/user.entity"
@@ -17,14 +18,14 @@ describe("UpdateMeUseCase", () => {
   )
 
   const usersRepo = {
-    findById: jest.fn(),
-    findByUsername: jest.fn(),
-    update: jest.fn(),
+    findById: vi.fn(),
+    findByUsername: vi.fn(),
+    update: vi.fn(),
   }
 
   const useCase = new UpdateMeUseCase(usersRepo as never)
 
-  beforeEach(() => jest.clearAllMocks())
+  beforeEach(() => vi.clearAllMocks())
 
   it("updates name and username", async () => {
     usersRepo.findById.mockResolvedValue(user)
@@ -49,8 +50,8 @@ describe("UpdateMeUseCase", () => {
       new User("u2", "taken", "h", "X", true, Role.Member, null, new Date(), new Date()),
     )
 
-    await expect(
-      useCase.execute({ userId: "u1", username: "taken" }),
-    ).rejects.toMatchObject({ code: UserErrors.UsernameIsDuplicated.code })
+    await expect(useCase.execute({ userId: "u1", username: "taken" })).rejects.toMatchObject({
+      code: UserErrors.UsernameIsDuplicated.code,
+    })
   })
 })

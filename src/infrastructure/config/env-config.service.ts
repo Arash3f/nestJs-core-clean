@@ -47,11 +47,11 @@ export class EnvConfigService {
   }
 
   get jwtAccessExpire(): number {
-    return Number(this.configService.get<number>("jwtAccessExpire", 3600))
+    return Number(this.configService.get<number>("JWT_ACCESS_EXPIRE", 3600))
   }
 
   get jwtRefreshExpire(): number {
-    return Number(this.configService.get<number>("jwtRefreshExpire", 3600))
+    return Number(this.configService.get<number>("JWT_REFRESH_EXPIRE", 3600))
   }
 
   get serverAddress(): string {

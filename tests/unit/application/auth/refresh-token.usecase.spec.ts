@@ -1,3 +1,4 @@
+import { vi } from "vitest"
 import { RefreshTokenUseCase } from "@application/auth/use-cases/refresh-token/refresh-token.usecase"
 import { AuthErrors } from "@domain/auth/errors/auth.exceptions"
 import { Role } from "@domain/common/value-objects/role.value-object"
@@ -17,16 +18,16 @@ describe("RefreshTokenUseCase", () => {
   )
 
   const usersRepo = {
-    findById: jest.fn(),
-    setRefreshTokenHash: jest.fn(),
+    findById: vi.fn(),
+    setRefreshTokenHash: vi.fn(),
   }
   const hasher = {
-    verify: jest.fn(),
-    hash: jest.fn(),
+    verify: vi.fn(),
+    hash: vi.fn(),
   }
   const tokenService = {
-    verifyRefreshToken: jest.fn(),
-    signTokenPair: jest.fn(),
+    verifyRefreshToken: vi.fn(),
+    signTokenPair: vi.fn(),
   }
 
   const useCase = new RefreshTokenUseCase(
@@ -35,7 +36,7 @@ describe("RefreshTokenUseCase", () => {
     tokenService as never,
   )
 
-  beforeEach(() => jest.clearAllMocks())
+  beforeEach(() => vi.clearAllMocks())
 
   it("rotates tokens when refresh is valid", async () => {
     tokenService.verifyRefreshToken.mockResolvedValue({

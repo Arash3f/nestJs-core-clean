@@ -1,0 +1,39 @@
+# Production-like stack: the multi-stage image + Postgres.
+#   cp docker/production/.env.docker.prod.sample docker/production/.env.docker.prod   (fill it in)
+#   cp docker/production/.docker.prod.sample.env docker/production/.docker.prod.env
+#   docker compose -f docker/production/docker-compose-production.yml up -d --build
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: nest-clean-core-prod-postgres
+    restart: unless-stopped
+    env_file:
+      - .docker.prod.env
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build:
+      context: ../../
+      dockerfile: docker/production/Dockerfile
+    container_name: nest-clean-core-prod-app
+    restart: unless-stopped
+    ports:
+      - "3016:3000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    env_file:
+      - .env.docker.prod
+    volumes:
+      # Named volume: Docker seeds it with the image's /app/logs, owned by the non-root user.
+      - app_logs:/app/logs
+
+volumes:
+  postgres_data:
+  app_logs:

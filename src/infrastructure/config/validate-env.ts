@@ -7,9 +7,23 @@ import { validateSync } from "class-validator"
 export function validateEnv(config: Record<string, unknown>): EnvSchema {
   const logger = new Logger(EnvConfigService.name)
 
-  const validatedConfig = plainToInstance(EnvSchema, config, {
-    enableImplicitConversion: true,
-  })
+  const seedOnBoot = config.SEED_ON_BOOT
+  if (typeof seedOnBoot !== "boolean" && seedOnBoot !== "true" && seedOnBoot !== "false") {
+    throw new Error("SEED_ON_BOOT must be true or false")
+  }
+
+  const validatedConfig = plainToInstance(
+    EnvSchema,
+    {
+      ...config,
+      SEED_ON_BOOT: seedOnBoot === true || seedOnBoot === "true",
+      JWT_ACCESS_EXPIRE:
+        config.JWT_ACCESS_EXPIRE ?? config.jwtAccessExpire ?? config.JWTACCESSEXPIRE,
+      JWT_REFRESH_EXPIRE:
+        config.JWT_REFRESH_EXPIRE ?? config.jwtRefreshExpire ?? config.JWTREFRESHEXPIRE,
+    },
+    { enableImplicitConversion: true },
+  )
   const validationErrors = validateSync(validatedConfig, {
     skipMissingProperties: false,
   })

@@ -18,10 +18,10 @@ export class EnvSchema {
   JWT_SECRET: string
 
   @IsNumber()
-  jwtAccessExpire: number
+  JWT_ACCESS_EXPIRE: number
 
   @IsNumber()
-  jwtRefreshExpire: number
+  JWT_REFRESH_EXPIRE: number
 
   @IsString()
   DATABASE_CONNECTION_URL: string

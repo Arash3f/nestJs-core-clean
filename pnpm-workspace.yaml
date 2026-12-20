@@ -2,6 +2,7 @@ allowBuilds:
   '@apollo/protobufjs': false
   '@prisma/engines': true
   '@scarf/scarf': false
-  '@swc/core': false
+  '@swc/core': true
   argon2: true
   prisma: true
+  esbuild: true

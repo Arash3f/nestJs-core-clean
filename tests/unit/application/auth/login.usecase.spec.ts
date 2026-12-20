@@ -1,3 +1,4 @@
+import { vi } from "vitest"
 import { LoginUseCase } from "@application/auth/use-cases/login/login.usecase"
 import { AuthErrors } from "@domain/auth/errors/auth.exceptions"
 import { DomainException } from "@domain/common/errors/domain.exception"
@@ -18,25 +19,21 @@ describe("LoginUseCase", () => {
   )
 
   const usersRepo = {
-    findByUsername: jest.fn(),
-    setRefreshTokenHash: jest.fn(),
+    findByUsername: vi.fn(),
+    setRefreshTokenHash: vi.fn(),
   }
   const hasher = {
-    verify: jest.fn(),
-    hash: jest.fn(),
+    verify: vi.fn(),
+    hash: vi.fn(),
   }
   const tokenService = {
-    signTokenPair: jest.fn(),
+    signTokenPair: vi.fn(),
   }
 
-  const useCase = new LoginUseCase(
-    usersRepo as never,
-    hasher as never,
-    tokenService as never,
-  )
+  const useCase = new LoginUseCase(usersRepo as never, hasher as never, tokenService as never)
 
   beforeEach(() => {
-    jest.clearAllMocks()
+    vi.clearAllMocks()
   })
 
   it("returns token pair for valid credentials", async () => {

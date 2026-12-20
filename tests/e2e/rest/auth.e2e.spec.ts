@@ -4,11 +4,10 @@ import { EnvConfigService } from "@infrastructure/config/env-config.service"
 import { PrismaService } from "@infrastructure/orm/prisma/prisma.service"
 import { createE2eApp } from "@tests/e2e/helpers/e2e-app"
 import { TestApiCaller } from "@tests/e2e/helpers/test-utils"
-import type { INestApplication } from "@nestjs/common"
 
 describe("Auth (REST e2e)", () => {
   const api = new TestApiCaller()
-  let app: INestApplication
+  let reset: () => Promise<void>
   let prisma: PrismaService
   let apiConfig: EnvConfigService
 
@@ -22,13 +21,20 @@ describe("Auth (REST e2e)", () => {
     expect(token.split(".")).toHaveLength(3)
   }
 
+  let close: (() => Promise<void>) | undefined
+
+  afterAll(async () => {
+    await close?.()
+  })
+
   beforeAll(async () => {
     const ctx = await createE2eApp()
-    app = ctx.app
+    close = ctx.close
+    reset = ctx.reset
     prisma = ctx.prisma
     apiConfig = ctx.apiConfig
 
-    api.setApiConfig(apiConfig)
+    api.setApiConfig(apiConfig, ctx.baseUrl)
     api.setPrismaClient(prisma)
 
     admin = {
@@ -43,15 +49,10 @@ describe("Auth (REST e2e)", () => {
 
   beforeEach(async () => {
     api.setAnonymousMode()
-    await api.resetDatabase()
+    await reset()
     await api.createAdminUser()
     await api.createMemberUser()
     await api.setAdminMode()
-  })
-
-  afterAll(async () => {
-    await prisma.$disconnect()
-    await app.close()
   })
 
   describe("LogIn", () => {
@@ -145,8 +146,7 @@ describe("Auth (REST e2e)", () => {
     it("rejects invalid refresh token", async () => {
       api.setAnonymousMode()
       const { data, status } = await api.http.post("/auth/refreshToken", {
-        refreshToken:
-          "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6ImZhakeifQ.invalid",
+        refreshToken: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6ImZhakeifQ.invalid",
       })
 
       expect(status).toBe(AuthErrors.InValidRefreshToken.statusCode)

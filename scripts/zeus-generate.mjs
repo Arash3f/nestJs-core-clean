@@ -11,7 +11,10 @@ for (const name of await readdir(outDir)) {
   const path = join(outDir, name)
   let text = await readFile(path, "utf8")
   text = text.replace(/\r\n/g, "\n").replace(/\r/g, "\n")
-  text = text.replace(/\/\/ (-+)\n\t?;/g, "// ------------------------------------------------------;")
+  text = text.replace(
+    /\/\/ (-+)\n\t?;/g,
+    "// ------------------------------------------------------;",
+  )
   text = text.replace(
     /\/\/ THIS FILE WAS AUTOMATICALLY GENERATED \(DO NOT MODIFY\)\n\t?;/g,
     "// THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY);",
